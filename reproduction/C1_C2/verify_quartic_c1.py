@@ -339,10 +339,7 @@ def main():
     check_small_operations()
     if args.small_only:
         return
-    bundled_path = Path('work/c3_audit/irsi_catalog_graphs.json')
     catalogue = args.catalog
-    if catalogue is None and bundled_path.is_file():
-        catalogue = bundled_path
     if catalogue is not None:
         data = json.loads(catalogue.read_text(encoding='utf-8'))
         for i in (5, 55, 294, 532):
@@ -350,9 +347,7 @@ def main():
             weighted = [(a, b, w) for (a, b), w in zip(g['edges'], g['weights'], strict=True)]
             colors = {v: v for a, b, _ in weighted for v in (a, b) if v in 'ABCDEFO'}
             verify_input(f'Catalogue {i}', weighted, colors)
-    fletcher = Path('fletcher_graphs.json')
-    if not fletcher.is_file():
-        fletcher = Path('work/c1_c2/replay/fletcher_graphs.json')
+    fletcher = Path(__file__).resolve().with_name('fletcher_graphs.json')
     data = json.loads(fletcher.read_text(encoding='utf-8'))
     for i, g in data['rays'].items():
         verify_input(f'Fletcher {i}', g['edges'], {v: v for v in data['boundary_vertices']})
